@@ -24,6 +24,30 @@
           "value": "本题考察有限的精确输入能否判定与增长率的比较，包括阈值恰好等于增长率的情形。冻结目标明确采用有理数输入，并保留遍历所有有序括号化所得最大值的实数极限。"
         }
       },
+      "review": {
+        "boundary_cases": "One leaf is evaluated at the seed, zero coefficients are allowed and the threshold may be negative, zero, positive or exactly equal to the rate. Correctness is imposed on codes meeting the dimension and length conditions.",
+        "correspondence": {
+          "conclusion": "There is one total computable Boolean function, correct on every well-formed input, whose true output is equivalent to inequality of the ordinary real growth rate and the given threshold.",
+          "correspondence": "The code preserves the order of both child arguments. Its greatest coordinate at index one greater than the sequence index is the manuscript maximum for that positive leaf count.",
+          "definitions": "Evaluate a full ordered binary tree by placing the seed on each leaf. The maximum over all root coordinates at a fixed leaf count gives the sequence whose roots define the ordinary real growth rate.",
+          "hypotheses": "The dimension is positive, the coefficients are nonnegative and the seed coordinates are strictly positive. The frozen reading uses exact rationals for the coefficients, seed and threshold.",
+          "reviewer": "site-review-qNSlUUzE1k9yO8zTGmkcUINJHeL3uPxHHsBimtUdpFw",
+          "scope": "The original source leaves effective representation open. This admission concerns finite exact rational input to Question Two. Question One concerns a common exponent for growth bounds and has its own source and target.",
+          "source_statement": "In Part Two, version four, Question Two asks whether one can decide if the growth rate differs from an arbitrary given threshold. The preceding sentence explicitly allows equality."
+        },
+        "dependencies": "Part Two gives the question and tree recurrence on pages four and five. Its Corollary Two on page ten gives existence of the ordinary limit. The later sources and the local reduction document mathematical context for a potential disproof.",
+        "domains": "The dimension is a positive natural number. List lengths supply exactly one nonnegative rational for each ordered coefficient index and one strictly positive rational for each seed coordinate. Any signed rational threshold has a code.",
+        "evidence": {
+          "audit_sha256": "03716930962a440064141ac0ccbef7cc023be2efd57ba1726177a6d48e42ae81",
+          "owner_pull_request": 1,
+          "proposal_sha256": "4f78210a867a9b176683ff706335bb694933e37fa5fdffed99d474f6708cb42d"
+        },
+        "nonvacuity": "The scalar multiplication system with seed one has constant greatest coordinate and rate one. Thresholds one and zero give valid inputs with opposite required Boolean outputs.",
+        "preparer": "site-publication-3189d7904fd0e068a5e18e34c36206f42d049c38",
+        "reviewer": "site-review-qNSlUUzE1k9yO8zTGmkcUINJHeL3uPxHHsBimtUdpFw",
+        "source_sha256": "a4d0441bce20f0011b045b53ca5a0b18f411a3af6cf13db20b1d8b6f31609e35",
+        "target_digest": "79f8163de85bb5ea057d27b551363f1d72261c233a02d9b5928e97372822b54e"
+      },
       "source": {
         "authors": [
           "Vuong Bui"
@@ -34,7 +58,7 @@
         "revision": "3189d7904fd0e068a5e18e34c36206f42d049c38",
         "sha256": "a4d0441bce20f0011b045b53ca5a0b18f411a3af6cf13db20b1d8b6f31609e35"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "79f8163de85bb5ea057d27b551363f1d72261c233a02d9b5928e97372822b54e"
     }
   }
