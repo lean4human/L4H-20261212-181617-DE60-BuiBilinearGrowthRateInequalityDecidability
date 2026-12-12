@@ -1,0 +1,93 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $d\\ge 1$. The coefficient tensor $c^{(k)}_{ij}$ has nonnegative rational entries and the seed $s\\in\\mathbb{Q}^d$ has every coordinate strictly positive. Evaluate the product $(x\\ast y)_k=\\sum_{i,j=1}^{d}c^{(k)}_{ij}x_i y_j$ over the reals. Place $s$ at every leaf of a full ordered binary tree and apply the product at each internal node with the left child as the first argument.",
+      "id": "ordered-evaluation",
+      "lean_fragment": "/-- Evaluate a full ordered binary tree. A nil node represents one leaf. -/\nnoncomputable def buiEvaluate {d : ℕ}\n    (coefficients : Fin d → Fin d → Fin d → ℝ) (seed : Fin d → ℝ) :\n    BinaryTree Unit → Fin d → ℝ\n  | .nil => seed\n  | .node _ left right => fun k =>\n      ∑ i : Fin d, ∑ j : Fin d,\n        coefficients k i j * buiEvaluate coefficients seed left i *\n          buiEvaluate coefficients seed right j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $g(n)$ be the largest coordinate among the root values of all such trees with $n$ leaves. The growth rate is the real limit $\\lambda=\\lim_{n\\to\\infty}g(n)^{1/n}$.",
+      "id": "maximum-and-limit",
+      "lean_fragment": "/-- All root coordinates attained by bracketings with the given leaf count. -/\nnoncomputable def buiCoordinates {d : ℕ} (coefficients : Fin d → Fin d → Fin d → ℝ)\n    (seed : Fin d → ℝ) (leaves : ℕ) : Set ℝ :=\n  {v | ∃ tree : BinaryTree Unit,\n    tree.numLeaves = leaves ∧ ∃ k : Fin d, buiEvaluate coefficients seed tree k = v}\n\n/-- The sequence is indexed by one less than the positive leaf count. -/\ndef buiHasGrowthRate {d : ℕ} (coefficients : Fin d → Fin d → Fin d → ℝ)\n    (seed : Fin d → ℝ) (rate : ℝ) : Prop :=\n  ∃ g : ℕ → ℝ,\n    (∀ n : ℕ, IsGreatest (buiCoordinates coefficients seed (n + 1)) (g n)) ∧\n    Tendsto (fun n : ℕ => g n ^ (1 / ((n : ℝ) + 1))) atTop (𝓝 rate)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The paper leaves the effective representation open. Here the dimension, the list of coefficients, the list of seed coordinates and the threshold are finite input data. Coefficients and seed coordinates are given by pairs of natural numbers encoding $a/(b+1)$ and $(a+1)/(b+1)$, respectively. A triple of natural numbers encodes the threshold as $(p-m)/(b+1)$.",
+      "id": "finite-rational-codes",
+      "lean_fragment": "abbrev BuiRationalCode := ℕ × ℕ\n\nabbrev BuiThresholdCode := ℕ × ℕ × ℕ\n\nabbrev BuiGrowthInput :=\n  ℕ × List BuiRationalCode × List BuiRationalCode × BuiThresholdCode\n\n/-- Coefficients are listed in output, left-input, right-input index order. -/\nnoncomputable def buiDecodeCoefficients (d : ℕ) (entries : List BuiRationalCode)\n    (k i j : Fin d) : ℝ :=\n  let entry := (entries[(k.val * d + i.val) * d + j.val]?).getD (0, 0)\n  (entry.1 : ℝ) / ((entry.2 : ℝ) + 1)\n\nnoncomputable def buiDecodeSeed (d : ℕ) (entries : List BuiRationalCode)\n    (k : Fin d) : ℝ :=\n  let entry := (entries[k.val]?).getD (0, 0)\n  ((entry.1 : ℝ) + 1) / ((entry.2 : ℝ) + 1)\n\nnoncomputable def buiDecodeThreshold (entry : BuiThresholdCode) : ℝ :=\n  ((entry.1 : ℝ) - (entry.2.1 : ℝ)) / ((entry.2.2 : ℝ) + 1)\n\n/-- Uniform decidability of the inequality in Bui's Question 2 on exact rational inputs. -/\ndef wishpool_target_prop : Prop :=\n  ∃ decideInput : BuiGrowthInput → Bool,\n    Computable decideInput ∧\n    ∀ (d : ℕ) (coefficients seed : List BuiRationalCode) (threshold : BuiThresholdCode),\n      0 < d → coefficients.length = d * d * d → seed.length = d →\n        ∃ rate : ℝ,\n          buiHasGrowthRate (buiDecodeCoefficients d coefficients) (buiDecodeSeed d seed) rate ∧\n          (decideInput (d, coefficients, seed, threshold) = true ↔\n            rate ≠ buiDecodeThreshold threshold)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Bui asks whether it is decidable that the growth rate $\\lambda$ differs from a given threshold $\\lambda_0$, which may equal $\\lambda$. For the exact rational input interpretation studied here, does a single total algorithm, given the system and a rational threshold $\\lambda_0$, decide whether $\\lambda\\ne\\lambda_0$?",
+      "id": "uniform-exact-inequality",
+      "lean_fragment": "/-- Uniform decidability of the inequality in Bui's Question 2 on exact rational inputs. -/\ndef wishpool_target_prop : Prop :=\n  ∃ decideInput : BuiGrowthInput → Bool,\n    Computable decideInput ∧\n    ∀ (d : ℕ) (coefficients seed : List BuiRationalCode) (threshold : BuiThresholdCode),\n      0 < d → coefficients.length = d * d * d → seed.length = d →\n        ∃ rate : ℝ,\n          buiHasGrowthRate (buiDecodeCoefficients d coefficients) (buiDecodeSeed d seed) rate ∧\n          (decideInput (d, coefficients, seed, threshold) = true ↔\n            rate ≠ buiDecodeThreshold threshold)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3189d7904fd0e068a5e18e34c36206f42d049c38",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition states the exact rational interpretation of Bui’s question. It codes the coefficient tensor, positive seed and signed rational threshold by finite natural number data and asks for a single total algorithm whose Boolean output reflects exact inequality at the ordinary real growth rate.",
+      "credit": "Vuong Bui posed Question Two and defined the ordinary growth rate for strictly positive seeds. He credits Matthieu Rosenfeld with the earlier result for nonnegative seeds and a limit superior. Günter Rote proves weak cutpoint undecidability for strictly positive dyadic automata. Rote announces the positive matrix pair result via an adaptation of work by Vincent D. Blondel and John N. Tsitsiklis. Bui later gives the strictly positive seed construction from a positive matrix pair and the constant-one coordinate for comparison with one. The local review evidence documents the additional rational reduction through a finite family of positive matrices.",
+      "motivation": "When the rate and threshold differ, successively narrower bounds can eventually separate them. Bui asks for a decision procedure that also terminates when the threshold equals the rate.",
+      "statement": "Bui asks whether it is decidable that the growth rate $\\lambda$ differs from a given threshold $\\lambda_0$, which may equal $\\lambda$. For the exact rational input interpretation studied here, does a single total algorithm, given the system and a rational threshold $\\lambda_0$, decide whether $\\lambda\\ne\\lambda_0$?",
+      "title": "Bui’s Question Two on exact growth rate comparison for rational bilinear systems"
+    },
+    "zh": {
+      "contribution": "冻结命题采用原问题的精确有理输入解释。系数张量、严格正种子和带符号的有理阈值均由有限自然数数据编码。目标问是否存在一个统一且总会停机的算法，以布尔值判定阈值是否与普通实数增长率不等。",
+      "credit": "Vuong Bui 提出第 2 问并定义严格正种子情形的普通增长率。他将允许零种子坐标、使用上极限的先行否定结果归功于 Matthieu Rosenfeld。Günter Rote 证明了严格正二进有理自动机的弱切点不可判定，并说明改造 Vincent D. Blondel 与 John N. Tsitsiklis 的归约可得到正双矩阵的阈值结果。Bui 随后给出从正双矩阵构造严格正种子的方法，并给出增添恒一坐标的比较归约。有限正有理矩阵族的额外归约见本地审核证据。",
+      "motivation": "增长率与阈值不同时，逐步收紧增长率的上下界最终可以将两者区分开来。Bui 问的是能否用一个统一算法判定精确不等，并且在阈值恰好等于增长率时也总会停机。",
+      "statement": "Bui 问的是，给定可能恰好等于增长率 $\\lambda$ 的阈值 $\\lambda_0$，能否判定 $\\lambda$ 是否与 $\\lambda_0$ 不等？本题采用精确有理数输入。是否存在一个统一且总会停机的算法，给定系统和任意有理阈值 $\\lambda_0$，判定 $\\lambda\\ne\\lambda_0$？",
+      "title": "Bui 第 2 问的有理双线性系统增长率不等判定"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-181617-DE60-BuiBilinearGrowthRateInequalityDecidability",
+  "review_scope": {
+    "boundary_cases": "One leaf is evaluated at the seed, zero coefficients are allowed and the threshold may be negative, zero, positive or exactly equal to the rate. Correctness is imposed on codes meeting the dimension and length conditions.",
+    "correspondence": {
+      "conclusion": "There is one total computable Boolean function, correct on every well-formed input, whose true output is equivalent to inequality of the ordinary real growth rate and the given threshold.",
+      "correspondence": "The code preserves the order of both child arguments. Its greatest coordinate at index one greater than the sequence index is the manuscript maximum for that positive leaf count.",
+      "definitions": "Evaluate a full ordered binary tree by placing the seed on each leaf. The maximum over all root coordinates at a fixed leaf count gives the sequence whose roots define the ordinary real growth rate.",
+      "hypotheses": "The dimension is positive, the coefficients are nonnegative and the seed coordinates are strictly positive. The frozen reading uses exact rationals for the coefficients, seed and threshold.",
+      "reviewer": "site-review-qNSlUUzE1k9yO8zTGmkcUINJHeL3uPxHHsBimtUdpFw",
+      "scope": "The original source leaves effective representation open. This admission concerns finite exact rational input to Question Two. Question One concerns a common exponent for growth bounds and has its own source and target.",
+      "source_statement": "In Part Two, version four, Question Two asks whether one can decide if the growth rate differs from an arbitrary given threshold. The preceding sentence explicitly allows equality."
+    },
+    "dependencies": "Part Two gives the question and tree recurrence on pages four and five. Its Corollary Two on page ten gives existence of the ordinary limit. The later sources and the local reduction document mathematical context for a potential disproof.",
+    "domains": "The dimension is a positive natural number. List lengths supply exactly one nonnegative rational for each ordered coefficient index and one strictly positive rational for each seed coordinate. Any signed rational threshold has a code.",
+    "nonvacuity": "The scalar multiplication system with seed one has constant greatest coordinate and rate one. Thresholds one and zero give valid inputs with opposite required Boolean outputs.",
+    "preparer": "site-publication-3189d7904fd0e068a5e18e34c36206f42d049c38",
+    "reviewer": "site-review-qNSlUUzE1k9yO8zTGmkcUINJHeL3uPxHHsBimtUdpFw",
+    "source_sha256": "a4d0441bce20f0011b045b53ca5a0b18f411a3af6cf13db20b1d8b6f31609e35",
+    "target_digest": "79f8163de85bb5ea057d27b551363f1d72261c233a02d9b5928e97372822b54e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Vuong Bui"
+    ],
+    "locator": "Part Two, version four, Question Two on page four. Section Two on pages four and five defines the strictly positive seed, the maximum and the ordinary limit.",
+    "path": "README.md",
+    "prior_credit": "Part Two credits Matthieu Rosenfeld with the result for nonnegative seeds and a limit superior. Günter Rote’s Theorem Four A supplies the undecidable cutpoint problem with positive binary rational transitions. Rote’s Section Three point Two announces the two-positive-matrix threshold result using an adaptation of Vincent D. Blondel and John N. Tsitsiklis. The section leaves the construction of the pair and its rational input domain unstated. In Part Three, Bui constructs the strictly positive seed and gives the constant-one coordinate for passing to equality. The accompanying source evidence derives undecidability on the exact rational input domain using a finite family of strictly positive rational matrices and an extension of Bui’s tree construction.",
+    "revision": "3189d7904fd0e068a5e18e34c36206f42d049c38",
+    "sha256": "a4d0441bce20f0011b045b53ca5a0b18f411a3af6cf13db20b1d8b6f31609e35"
+  },
+  "source_digest": "a4d0441bce20f0011b045b53ca5a0b18f411a3af6cf13db20b1d8b6f31609e35",
+  "sources": {
+    "README.md": {
+      "sha256": "a4d0441bce20f0011b045b53ca5a0b18f411a3af6cf13db20b1d8b6f31609e35"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Filter Set Topology\nopen scoped BigOperators\n\n/-- Evaluate a full ordered binary tree. A nil node represents one leaf. -/\nnoncomputable def buiEvaluate {d : ℕ}\n    (coefficients : Fin d → Fin d → Fin d → ℝ) (seed : Fin d → ℝ) :\n    BinaryTree Unit → Fin d → ℝ\n  | .nil => seed\n  | .node _ left right => fun k =>\n      ∑ i : Fin d, ∑ j : Fin d,\n        coefficients k i j * buiEvaluate coefficients seed left i *\n          buiEvaluate coefficients seed right j\n\n/-- All root coordinates attained by bracketings with the given leaf count. -/\nnoncomputable def buiCoordinates {d : ℕ} (coefficients : Fin d → Fin d → Fin d → ℝ)\n    (seed : Fin d → ℝ) (leaves : ℕ) : Set ℝ :=\n  {v | ∃ tree : BinaryTree Unit,\n    tree.numLeaves = leaves ∧ ∃ k : Fin d, buiEvaluate coefficients seed tree k = v}\n\n/-- The sequence is indexed by one less than the positive leaf count. -/\ndef buiHasGrowthRate {d : ℕ} (coefficients : Fin d → Fin d → Fin d → ℝ)\n    (seed : Fin d → ℝ) (rate : ℝ) : Prop :=\n  ∃ g : ℕ → ℝ,\n    (∀ n : ℕ, IsGreatest (buiCoordinates coefficients seed (n + 1)) (g n)) ∧\n    Tendsto (fun n : ℕ => g n ^ (1 / ((n : ℝ) + 1))) atTop (𝓝 rate)\n\nabbrev BuiRationalCode := ℕ × ℕ\n\nabbrev BuiThresholdCode := ℕ × ℕ × ℕ\n\nabbrev BuiGrowthInput :=\n  ℕ × List BuiRationalCode × List BuiRationalCode × BuiThresholdCode\n\n/-- Coefficients are listed in output, left-input, right-input index order. -/\nnoncomputable def buiDecodeCoefficients (d : ℕ) (entries : List BuiRationalCode)\n    (k i j : Fin d) : ℝ :=\n  let entry := (entries[(k.val * d + i.val) * d + j.val]?).getD (0, 0)\n  (entry.1 : ℝ) / ((entry.2 : ℝ) + 1)\n\nnoncomputable def buiDecodeSeed (d : ℕ) (entries : List BuiRationalCode)\n    (k : Fin d) : ℝ :=\n  let entry := (entries[k.val]?).getD (0, 0)\n  ((entry.1 : ℝ) + 1) / ((entry.2 : ℝ) + 1)\n\nnoncomputable def buiDecodeThreshold (entry : BuiThresholdCode) : ℝ :=\n  ((entry.1 : ℝ) - (entry.2.1 : ℝ)) / ((entry.2.2 : ℝ) + 1)\n\n/-- Uniform decidability of the inequality in Bui's Question 2 on exact rational inputs. -/\ndef wishpool_target_prop : Prop :=\n  ∃ decideInput : BuiGrowthInput → Bool,\n    Computable decideInput ∧\n    ∀ (d : ℕ) (coefficients seed : List BuiRationalCode) (threshold : BuiThresholdCode),\n      0 < d → coefficients.length = d * d * d → seed.length = d →\n        ∃ rate : ℝ,\n          buiHasGrowthRate (buiDecodeCoefficients d coefficients) (buiDecodeSeed d seed) rate ∧\n          (decideInput (d, coefficients, seed, threshold) = true ↔\n            rate ≠ buiDecodeThreshold threshold)\n",
+    "state": "preparing",
+    "target_digest": "79f8163de85bb5ea057d27b551363f1d72261c233a02d9b5928e97372822b54e"
+  },
+  "target_id": "proposition"
+}

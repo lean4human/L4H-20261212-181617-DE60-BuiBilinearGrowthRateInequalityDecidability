@@ -1,0 +1,61 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A one-leaf tree returns the seed. Zero tensor entries are allowed and can give zero coordinates at any internal node.",
+      "clause": "ordered-evaluation",
+      "conclusion": "The recursive definition evaluates precisely the full ordered bracketings of identical seed vectors that appear in the source.",
+      "definitions": "The empty constructor encodes a leaf. The branch sums each tensor entry multiplied by the matching left and right coordinates, with the output index held fixed.",
+      "dependencies": "The binary tree type supplies ordered child constructors, and finite sums over the index type implement the real bilinear operation.",
+      "hypotheses": "Positive dimension and the rational decoders give a nonempty seed with positive entries and a tensor with nonnegative entries on every well-formed code.",
+      "nonvacuity": "With dimension one, seed two and coefficient three, one leaf evaluates to two and the two-leaf tree evaluates to twelve.",
+      "quantifiers": "For every dimension and each eligible tree, evaluation fixes the same seed at every leaf and determines every output coordinate at a branch.",
+      "scope_and_credit": "The coefficient formula and left-to-right tree interpretation are those of Vuong Bui in Part Two, Section Two. The freeze uses exact rational data for that system.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Adding one to the sequence index includes the one-leaf term and avoids dividing by a zero leaf count. Vanishing later maxima are permitted.",
+      "clause": "maximum-and-limit",
+      "conclusion": "The existential sequence lists the greatest root coordinate at each positive leaf count and its positive-index roots converge to the asserted real rate.",
+      "definitions": "The coordinate set collects every attainable scalar at a root. Its greatest element is the maximum for that leaf count, and convergence uses the reciprocal of that count.",
+      "dependencies": "Part Two, Corollary Two, gives existence of the ordinary limit. Existence of each maximum follows from the nonempty finite collection of trees and coordinates.",
+      "hypotheses": "For positive dimension and positive leaf count, there is a nonempty finite set of trees and coordinates. The ordinary limit applies to the strictly positive seed setting.",
+      "nonvacuity": "A scalar multiplication system with seed one and coefficient one has greatest coordinate one at every positive leaf count and hence real growth rate one.",
+      "quantifiers": "For every nonnegative sequence index, the corresponding positive leaf count includes every ordered tree of that size and every coordinate.",
+      "scope_and_credit": "Part Two defines the maximum and growth rate and proves the ordinary limit for strictly positive seeds. The sequence indexing shift preserves that same limit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A coefficient numerator may be zero. A threshold denominator may be one. Real subtraction permits negative thresholds, and the length guards exclude all missing entries from the correctness obligation.",
+      "clause": "finite-rational-codes",
+      "conclusion": "Every admissible exact rational system and rational threshold can be encoded. Each well-formed code decodes to an admissible system and a rational threshold.",
+      "definitions": "Adding one to each denominator keeps it positive. Adding one to the seed numerator gives strict positivity, while subtracting two natural numerators over the reals gives a signed threshold.",
+      "dependencies": "The flattening orders the tensor by output, left input and right input. Casting before subtraction preserves signed differences and denominator construction avoids division by zero.",
+      "hypotheses": "The coefficient list length is the cube of the dimension and the seed list length is the dimension, so every valid index resolves to a supplied entry.",
+      "nonvacuity": "Dimension one accepts one coefficient pair and one seed pair. A coefficient of one, seed of one and thresholds of zero and one all have codes.",
+      "quantifiers": "Every input meeting the positive dimension and both length guards is in scope, including every natural number triple for the signed rational threshold.",
+      "scope_and_credit": "Bui’s source specifies signs and the ordered product in real coordinates. The finite natural number encoding is the explicit rational interpretation adopted for this freeze.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The threshold may coincide with the rate. The Boolean function is total on all codes, with the correctness condition imposed on well-formed representations.",
+      "clause": "uniform-exact-inequality",
+      "conclusion": "The output is true exactly when the real rate differs from the decoded threshold. Equality requires false and every strict inequality in either direction requires true.",
+      "definitions": "Computability is required of the Boolean function on codes. The rate witness comes from the sequence of greatest root coordinates with convergence in the reals.",
+      "dependencies": "Uniqueness of the ordinary real limit identifies the witness rate. Decoding and the ordered-tree maximum provide the semantics for each Boolean comparison.",
+      "hypotheses": "The validity conditions enforce positive dimension and exact list lengths. There is no promise that the rational threshold differs from the growth rate.",
+      "nonvacuity": "At rate one, valid codes for thresholds one and zero require different Boolean outputs. This exercises both sides of the exact comparison.",
+      "quantifiers": "One total computable Boolean function is chosen before all dimensions, lists and thresholds. For each well-formed input, the real rate is determined by the ordinary limit.",
+      "scope_and_credit": "The assertion is the affirmative reading of Vuong Bui’s Question Two under exact rational input. Its mathematical negation is the direction supported by the local rational reduction.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "4f78210a867a9b176683ff706335bb694933e37fa5fdffed99d474f6708cb42d",
+  "repository": "lean4human/L4H-20261212-181617-DE60-BuiBilinearGrowthRateInequalityDecidability",
+  "reviewer_operation": "site-review-qNSlUUzE1k9yO8zTGmkcUINJHeL3uPxHHsBimtUdpFw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The four clauses cover the entire frozen question. The ordered-tree clause fixes both arguments of the real bilinear operation and the positive seed. The maximum-and-limit clause ranges over all trees and coordinates at each positive leaf count and uses the ordinary real limit in the source. The code clause specifies positive dimension, the exact input lengths and the signs of the three types of rational data. The decision clause quantifies a single total computable function over all valid codes and requires its true output precisely for inequality, including comparison at equality. Bui leaves representation open, and the manuscript and both translations state the exact rational interpretation explicitly.",
+  "source_digest": "a4d0441bce20f0011b045b53ca5a0b18f411a3af6cf13db20b1d8b6f31609e35",
+  "target_id": "proposition"
+}
